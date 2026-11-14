@@ -14,7 +14,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
-import static com.guicedee.client.implementations.ObjectBinderKeys.DefaultObjectMapper;
+import static com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys.DefaultObjectMapper;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Actual GuicedEE HTTP routing/JSON/binary behavior backed by PostgreSQL FSDM storage. */

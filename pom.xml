@@ -22,6 +22,11 @@
     <description>FSDM document resources, categories, buckets and ratings</description>
     <dependencies>
         <dependency>
+            <groupId>com.guicedee.modules.representations</groupId>
+            <artifactId>json-representation</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>com.guicedee</groupId>
             <artifactId>graphql</artifactId>
         </dependency>
