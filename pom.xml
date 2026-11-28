@@ -22,16 +22,16 @@
     <description>FSDM document resources, categories, buckets and ratings</description>
     <dependencies>
         <dependency>
-            <groupId>com.guicedee.modules.representations</groupId>
+            <groupId>guiced.net.representations</groupId>
             <artifactId>json-representation</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.guicedee</groupId>
+            <groupId>guiced.net</groupId>
             <artifactId>graphql</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.guicedee</groupId>
+            <groupId>guiced.net</groupId>
             <artifactId>rest</artifactId>
         </dependency>
         <dependency>
@@ -39,7 +39,7 @@
             <artifactId>activity-master</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.guicedee.modules.services</groupId>
+            <groupId>guiced.net.services</groupId>
             <artifactId>testcontainers</artifactId>
             <scope>test</scope>
         </dependency>
