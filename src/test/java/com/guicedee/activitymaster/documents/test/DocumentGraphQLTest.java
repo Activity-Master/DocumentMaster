@@ -41,7 +41,7 @@ class DocumentGraphQLTest {
         mapper = IGuiceContext.get(DefaultObjectMapper);
         long deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos();
         while (DocumentTestHost.server == null || DocumentTestHost.server.actualPort() <= 0) {
-            if (System.nanoTime() > deadline) throw new IllegalStateException("GuicedEE HTTP listener did not start");
+            if (System.nanoTime() > deadline) throw new IllegalStateException("Guiced HTTP listener did not start");
             Thread.sleep(50);
         }
         endpoint = URI.create("http://127.0.0.1:" + DocumentTestHost.server.actualPort() + "/graphql");

@@ -216,7 +216,7 @@ metadata with escaping in consuming applications.
 
 ## GraphQL
 
-`DocumentGraphQLSchemaProvider` contributes to the host's existing GuicedEE schema
+`DocumentGraphQLSchemaProvider` contributes to the host's existing Guiced schema
 through `IGraphQLSchemaProvider`, registered for both JPMS and classpath discovery.
 It extends `Query` and `Mutation`; it does not start another HTTP server. The default
 HTTP endpoint is `/graphql`, configurable with `GRAPHQL_HTTP_PATH`.
@@ -319,7 +319,7 @@ captures native SQL with its actual parameters and paging. PostgreSQL plans,
 measurements, index choices and the reproduction command are documented in
 [the query performance audit](docs/query-performance.md).
 
-`DocumentRestTest` starts the real GuicedEE web/REST lifecycle on an ephemeral loopback
+`DocumentRestTest` starts the real Guiced web/REST lifecycle on an ephemeral loopback
 port and uses HTTP requests against the same PostgreSQL storage. It exercises literal
 bucket route selection, default/query parameter binding, record JSON and Base64
 uploads, exact binary downloads, UTF-8 attachment headers, metadata filters, ratings,
@@ -336,7 +336,7 @@ The test host resolves opaque fixture credentials to per-request identities; tha
 binding exists only in test sources. This verifies transport behavior with a test
 host, not production host authentication or browser/deployment integration.
 
-GuicedEE REST must include the route-ordering and `@DefaultValue` fixes in
+Guiced REST must include the route-ordering and `@DefaultValue` fixes in
 `OperationRegistry` and `ParameterExtractor`. Build/install `GuicedEE/rest` locally
 before testing if consuming an older resolved REST artifact. Inspect Surefire's
 failure/error counts; Maven test failures must not be ignored.
