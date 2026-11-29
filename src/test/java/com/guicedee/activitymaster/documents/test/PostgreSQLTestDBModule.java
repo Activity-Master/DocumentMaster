@@ -17,15 +17,25 @@ import java.util.Properties;
 public class PostgreSQLTestDBModule extends DatabaseModule<PostgreSQLTestDBModule>
         implements IGuiceModule<PostgreSQLTestDBModule> {
     static final PostgreSQLContainer<?> DATABASE = new PostgreSQLContainer<>("postgres:17-alpine")
-            .withDatabaseName("fsdm").withUsername("postgres").withPassword("postgres");
+            .withDatabaseName("fsdm")
+            .withUsername("postgres")
+            .withPassword("postgres");
+
     static {
         DATABASE.start();
         try {
             FsdmSchema.forEachScript((script, sql) -> {
-                DATABASE.copyFileToContainer(Transferable.of(sql.getBytes(StandardCharsets.UTF_8)),
+                DATABASE.copyFileToContainer(Transferable.of(sql.getBytes(StandardCharsets.UTF_8)), "/tmp/" + script);
+                var scriptResult = DATABASE.execInContainer(
+                        "psql",
+                        "-v",
+                        "ON_ERROR_STOP=1",
+                        "-U",
+                        DATABASE.getUsername(),
+                        "-d",
+                        DATABASE.getDatabaseName(),
+                        "-f",
                         "/tmp/" + script);
-                var scriptResult = DATABASE.execInContainer("psql", "-v", "ON_ERROR_STOP=1",
-                        "-U", DATABASE.getUsername(), "-d", DATABASE.getDatabaseName(), "-f", "/tmp/" + script);
                 if (scriptResult.getExitCode() != 0) {
                     throw new IllegalStateException("psql failed on " + script + ": " + scriptResult.getStderr());
                 }
@@ -35,10 +45,24 @@ public class PostgreSQLTestDBModule extends DatabaseModule<PostgreSQLTestDBModul
             throw new ExceptionInInitializerError(e);
         }
     }
-    @Override protected String getPersistenceUnitName() { return "ActivityMaster-Test"; }
-    @Override protected String getJndiMapping() { return "jdbc:activitymaster-test"; }
-    @Override public Integer sortOrder() { return 10; }
-    @Override protected ConnectionBaseInfo getConnectionBaseInfo(PersistenceUnitDescriptor unit, Properties properties) {
+
+    @Override
+    protected String getPersistenceUnitName() {
+        return "ActivityMaster-Test";
+    }
+
+    @Override
+    protected String getJndiMapping() {
+        return "jdbc:activitymaster-test";
+    }
+
+    @Override
+    public Integer sortOrder() {
+        return 10;
+    }
+
+    @Override
+    protected ConnectionBaseInfo getConnectionBaseInfo(PersistenceUnitDescriptor unit, Properties properties) {
         var info = new PostgresConnectionBaseInfo();
         info.setServerName(DATABASE.getHost());
         info.setPort(String.valueOf(DATABASE.getFirstMappedPort()));
@@ -50,4 +74,3 @@ public class PostgreSQLTestDBModule extends DatabaseModule<PostgreSQLTestDBModul
         return info;
     }
 }
-

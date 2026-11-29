@@ -20,26 +20,38 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class DocumentTestHost extends AbstractModule implements IGuiceModule<DocumentTestHost> {
     private static final Map<String, DocumentIdentity> CREDENTIALS = new ConcurrentHashMap<>();
     static volatile HttpServer server;
+
     static String issue(DocumentIdentity identity) {
         String credential = UUID.randomUUID().toString();
         CREDENTIALS.put(credential, identity);
         return credential;
     }
-    @Override protected void configure() { bind(DocumentIdentityProvider.class).to(IdentityProvider.class); }
+
+    @Override
+    protected void configure() {
+        bind(DocumentIdentityProvider.class).to(IdentityProvider.class);
+    }
 
     public static final class IdentityProvider implements DocumentIdentityProvider {
-        @Override public Uni<DocumentIdentity> current() {
-            RoutingContext context = (RoutingContext) IGuiceContext.get(CallScopeProperties.class).getProperties().get("RoutingContext");
+        @Override
+        public Uni<DocumentIdentity> current() {
+            RoutingContext context = (RoutingContext)
+                    IGuiceContext.get(CallScopeProperties.class).getProperties().get("RoutingContext");
             DocumentIdentity identity = context == null ? null : context.get("verifiedDocumentIdentity");
-            if (context == null || identity == null)
-                return new DocumentIdentityProvider.Deny().current();
+            if (context == null || identity == null) return new DocumentIdentityProvider.Deny().current();
             return Uni.createFrom().item(identity);
         }
     }
+
     public static final class Authentication implements VertxRouterConfigurator<Authentication> {
         // Install before the GraphQL terminal handler as well as REST endpoints.
-        @Override public Integer sortOrder() { return Integer.MIN_VALUE + 75; }
-        @Override public Router builder(Router router) {
+        @Override
+        public Integer sortOrder() {
+            return Integer.MIN_VALUE + 75;
+        }
+
+        @Override
+        public Router builder(Router router) {
             router.route().handler(context -> {
                 String credential = context.request().getHeader("X-Document-Test-Credential");
                 DocumentIdentity identity = credential == null ? null : CREDENTIALS.get(credential);
@@ -51,7 +63,12 @@ public final class DocumentTestHost extends AbstractModule implements IGuiceModu
             return router;
         }
     }
+
     public static final class ServerCapture implements VertxHttpServerConfigurator {
-        @Override public HttpServer builder(HttpServer builder) { server = builder; return builder; }
+        @Override
+        public HttpServer builder(HttpServer builder) {
+            server = builder;
+            return builder;
+        }
     }
 }

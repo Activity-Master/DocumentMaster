@@ -30,6 +30,12 @@ enum DocumentTaxonomy {
     static final String RESOURCE_TYPE = "Document";
     static final String BUCKET_TYPE = "Document Bucket";
     final EnterpriseClassificationDataConcepts concept;
-    DocumentTaxonomy(EnterpriseClassificationDataConcepts concept) { this.concept = concept; }
-    String classificationName() { return "Document" + name(); }
+
+    DocumentTaxonomy(EnterpriseClassificationDataConcepts concept) {
+        this.concept = concept;
+    }
+
+    String classificationName() {
+        return "Document" + name();
+    }
 }

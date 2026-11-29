@@ -12,12 +12,13 @@ import org.hibernate.reactive.mutiny.Mutiny;
 /** Forward conversion, including enterprises whose original domain update is already recorded. */
 @SortedUpdate(sortOrder = 1184, taskCount = 1)
 public final class DocumentPluginInstall implements ISystemUpdate {
-    @Override public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
+    @Override
+    public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
         ISystemsService<?> systems = IGuiceContext.get(ISystemsService.class);
         return systems.getActivityMaster(session, enterprise)
                 .chain(core -> systems.getSecurityIdentityToken(session, core)
-                        .chain(token -> IGuiceContext.get(PluginService.class).registerBuiltIn(session, core, token,
-                                IGuiceContext.get(DocumentSystem.class))))
+                        .chain(token -> IGuiceContext.get(PluginService.class)
+                                .registerBuiltIn(session, core, token, IGuiceContext.get(DocumentSystem.class))))
                 .replaceWith(true);
     }
 }

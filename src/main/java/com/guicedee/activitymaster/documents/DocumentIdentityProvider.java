@@ -9,7 +9,8 @@ public interface DocumentIdentityProvider {
     Uni<DocumentIdentity> current();
 
     final class Deny implements DocumentIdentityProvider {
-        @Override public Uni<DocumentIdentity> current() {
+        @Override
+        public Uni<DocumentIdentity> current() {
             return Uni.createFrom().failure(new SecurityException("Authenticated document identity required"));
         }
     }

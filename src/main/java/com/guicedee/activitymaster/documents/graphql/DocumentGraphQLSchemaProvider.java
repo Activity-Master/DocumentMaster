@@ -35,9 +35,18 @@ import static com.guicedee.activitymaster.documents.DocumentModels.*;
 public final class DocumentGraphQLSchemaProvider implements IGraphQLSchemaProvider<DocumentGraphQLSchemaProvider> {
     private static final Logger LOG = Logger.getLogger(DocumentGraphQLSchemaProvider.class.getName());
     private final DocumentApi suppliedApi;
-    public DocumentGraphQLSchemaProvider() { suppliedApi = null; }
-    public DocumentGraphQLSchemaProvider(DocumentApi api) { suppliedApi = api; }
-    private DocumentApi api() { return suppliedApi == null ? IGuiceContext.get(DocumentApi.class) : suppliedApi; }
+
+    public DocumentGraphQLSchemaProvider() {
+        suppliedApi = null;
+    }
+
+    public DocumentGraphQLSchemaProvider(DocumentApi api) {
+        suppliedApi = api;
+    }
+
+    private DocumentApi api() {
+        return suppliedApi == null ? IGuiceContext.get(DocumentApi.class) : suppliedApi;
+    }
 
     private static final String SDL = """
         # Signed 64-bit integer, serialized as a JSON number.
@@ -97,72 +106,191 @@ public final class DocumentGraphQLSchemaProvider implements IGraphQLSchemaProvid
         }
         """;
 
-    @Override public TypeDefinitionRegistry getTypeDefinitions() { return new SchemaParser().parse(SDL); }
-    @Override public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder) {
-        return builder.scalar(DocumentLongScalar.create())
-                .type("Query", q -> q
-                        .dataFetcher("documentBucket", fetch(e -> api().findBucket(enterprise(e), id(e, "bucketId"))))
-                        .dataFetcher("documentBuckets", fetch(e -> api().listBuckets(enterprise(e), id(e, "parentId"), e.getArgument("offset"), e.getArgument("limit"))))
-                        .dataFetcher("documentBucketMembers", fetch(e -> api().members(enterprise(e), id(e, "bucketId"))))
-                        .dataFetcher("document", fetch(e -> api().find(enterprise(e), id(e, "resourceId"))))
-                        .dataFetcher("documents", fetch(e -> api().list(enterprise(e), id(e, "bucketId"), filter(e), e.getArgument("offset"), e.getArgument("limit"))))
-                        .dataFetcher("documentContent", fetch(e -> api().download(enterprise(e), id(e, "resourceId"))))
-                        .dataFetcher("documentVersions", fetch(e -> api().versions(enterprise(e), id(e, "resourceId"), e.getArgument("offset"), e.getArgument("limit"))))
-                        .dataFetcher("documentVersion", fetch(e -> api().version(enterprise(e), id(e, "resourceId"), id(e, "versionId"))))
-                        .dataFetcher("documentVersionContent", fetch(e -> api().downloadVersion(enterprise(e), id(e, "resourceId"), id(e, "versionId")))))
-                .type("DocumentContent", c -> c.dataFetcher("data", e -> Base64.getEncoder().encodeToString(((Content) e.getSource()).data())))
-                .type("Mutation", m -> m
-                        .dataFetcher("documentCreateBucket", fetch(e -> {
-                            Map<String, Object> input = e.getArgument("input");
-                            return api().createBucket(enterprise(e), new CreateBucket((String) input.get("name"), BucketKind.valueOf((String) input.get("kind"))));
-                        }))
-                        .dataFetcher("documentGrantMember", fetch(e -> api().grant(enterprise(e), id(e, "bucketId"), id(e, "partyId"), new Grant(Access.valueOf(e.getArgument("access")))).replaceWith(true)))
-                        .dataFetcher("documentRevokeMember", fetch(e -> api().revoke(enterprise(e), id(e, "bucketId"), id(e, "partyId")).replaceWith(true)))
-                        .dataFetcher("documentUpload", fetch(e -> api().upload(enterprise(e), id(e, "bucketId"), upload(e))))
-                        .dataFetcher("documentRevise", fetch(e -> api().revise(enterprise(e), id(e, "resourceId"), revise(e))))
-                        .dataFetcher("documentRestoreVersion", fetch(e -> api().restoreVersion(enterprise(e), id(e, "resourceId"), id(e, "versionId"), new VersionExpectation(id(e, "expectedVersionId")))))
-                        .dataFetcher("documentUpdateMetadata", fetch(e -> api().updateMetadata(enterprise(e), id(e, "resourceId"), metadata(e.getArgument("input")))))
-                        .dataFetcher("documentAddToBucket", fetch(e -> api().addToBucket(enterprise(e), id(e, "bucketId"), id(e, "resourceId")).replaceWith(true)))
-                        .dataFetcher("documentRemoveFromBucket", fetch(e -> api().removeFromBucket(enterprise(e), id(e, "bucketId"), id(e, "resourceId")).replaceWith(true)))
-                        .dataFetcher("documentArchive", fetch(e -> api().archive(enterprise(e), id(e, "resourceId")).replaceWith(true)))
-                        .dataFetcher("documentRate", fetch(e -> api().rate(enterprise(e), id(e, "resourceId"), new Rate(e.getArgument("score")))))
-                        .dataFetcher("documentClearRating", fetch(e -> api().clearRating(enterprise(e), id(e, "resourceId"))))
-                        .dataFetcher("documentAddChild", fetch(e -> api().childBucket(enterprise(e), id(e, "parentId"), id(e, "childId"), false).replaceWith(true)))
-                        .dataFetcher("documentRemoveChild", fetch(e -> api().childBucket(enterprise(e), id(e, "parentId"), id(e, "childId"), true).replaceWith(true)))
-                        .dataFetcher("documentAttachBucket", fetch(e -> api().attachBucket(enterprise(e), id(e, "arrangementId"), id(e, "bucketId"), false).replaceWith(true)))
-                        .dataFetcher("documentDetachBucket", fetch(e -> api().attachBucket(enterprise(e), id(e, "arrangementId"), id(e, "bucketId"), true).replaceWith(true))));
+    @Override
+    public TypeDefinitionRegistry getTypeDefinitions() {
+        return new SchemaParser().parse(SDL);
     }
 
-    private static String enterprise(DataFetchingEnvironment e) { return e.getArgument("enterprise"); }
+    @Override
+    public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder) {
+        return builder.scalar(DocumentLongScalar.create())
+                .type(
+                        "Query",
+                        q -> q.dataFetcher(
+                                        "documentBucket",
+                                        fetch(e -> api().findBucket(enterprise(e), id(e, "bucketId"))))
+                                .dataFetcher(
+                                        "documentBuckets",
+                                        fetch(e -> api().listBuckets(
+                                                        enterprise(e),
+                                                        id(e, "parentId"),
+                                                        e.getArgument("offset"),
+                                                        e.getArgument("limit"))))
+                                .dataFetcher(
+                                        "documentBucketMembers",
+                                        fetch(e -> api().members(enterprise(e), id(e, "bucketId"))))
+                                .dataFetcher("document", fetch(e -> api().find(enterprise(e), id(e, "resourceId"))))
+                                .dataFetcher(
+                                        "documents",
+                                        fetch(e -> api().list(
+                                                        enterprise(e),
+                                                        id(e, "bucketId"),
+                                                        filter(e),
+                                                        e.getArgument("offset"),
+                                                        e.getArgument("limit"))))
+                                .dataFetcher(
+                                        "documentContent",
+                                        fetch(e -> api().download(enterprise(e), id(e, "resourceId"))))
+                                .dataFetcher(
+                                        "documentVersions",
+                                        fetch(e -> api().versions(
+                                                        enterprise(e),
+                                                        id(e, "resourceId"),
+                                                        e.getArgument("offset"),
+                                                        e.getArgument("limit"))))
+                                .dataFetcher(
+                                        "documentVersion",
+                                        fetch(e ->
+                                                api().version(enterprise(e), id(e, "resourceId"), id(e, "versionId"))))
+                                .dataFetcher(
+                                        "documentVersionContent",
+                                        fetch(e -> api().downloadVersion(
+                                                        enterprise(e), id(e, "resourceId"), id(e, "versionId")))))
+                .type(
+                        "DocumentContent",
+                        c -> c.dataFetcher(
+                                "data", e -> Base64.getEncoder().encodeToString(((Content) e.getSource()).data())))
+                .type(
+                        "Mutation",
+                        m -> m.dataFetcher("documentCreateBucket", fetch(e -> {
+                                    Map<String, Object> input = e.getArgument("input");
+                                    return api().createBucket(
+                                                    enterprise(e),
+                                                    new CreateBucket(
+                                                            (String) input.get("name"),
+                                                            BucketKind.valueOf((String) input.get("kind"))));
+                                }))
+                                .dataFetcher(
+                                        "documentGrantMember",
+                                        fetch(e -> api().grant(
+                                                        enterprise(e),
+                                                        id(e, "bucketId"),
+                                                        id(e, "partyId"),
+                                                        new Grant(Access.valueOf(e.getArgument("access"))))
+                                                .replaceWith(true)))
+                                .dataFetcher(
+                                        "documentRevokeMember",
+                                        fetch(e -> api().revoke(enterprise(e), id(e, "bucketId"), id(e, "partyId"))
+                                                .replaceWith(true)))
+                                .dataFetcher(
+                                        "documentUpload",
+                                        fetch(e -> api().upload(enterprise(e), id(e, "bucketId"), upload(e))))
+                                .dataFetcher(
+                                        "documentRevise",
+                                        fetch(e -> api().revise(enterprise(e), id(e, "resourceId"), revise(e))))
+                                .dataFetcher(
+                                        "documentRestoreVersion",
+                                        fetch(e -> api().restoreVersion(
+                                                        enterprise(e),
+                                                        id(e, "resourceId"),
+                                                        id(e, "versionId"),
+                                                        new VersionExpectation(id(e, "expectedVersionId")))))
+                                .dataFetcher(
+                                        "documentUpdateMetadata",
+                                        fetch(e -> api().updateMetadata(
+                                                        enterprise(e),
+                                                        id(e, "resourceId"),
+                                                        metadata(e.getArgument("input")))))
+                                .dataFetcher(
+                                        "documentAddToBucket",
+                                        fetch(e -> api().addToBucket(
+                                                        enterprise(e), id(e, "bucketId"), id(e, "resourceId"))
+                                                .replaceWith(true)))
+                                .dataFetcher(
+                                        "documentRemoveFromBucket",
+                                        fetch(e -> api().removeFromBucket(
+                                                        enterprise(e), id(e, "bucketId"), id(e, "resourceId"))
+                                                .replaceWith(true)))
+                                .dataFetcher(
+                                        "documentArchive",
+                                        fetch(e -> api().archive(enterprise(e), id(e, "resourceId"))
+                                                .replaceWith(true)))
+                                .dataFetcher(
+                                        "documentRate",
+                                        fetch(e -> api().rate(
+                                                        enterprise(e),
+                                                        id(e, "resourceId"),
+                                                        new Rate(e.getArgument("score")))))
+                                .dataFetcher(
+                                        "documentClearRating",
+                                        fetch(e -> api().clearRating(enterprise(e), id(e, "resourceId"))))
+                                .dataFetcher(
+                                        "documentAddChild",
+                                        fetch(e -> api().childBucket(
+                                                        enterprise(e), id(e, "parentId"), id(e, "childId"), false)
+                                                .replaceWith(true)))
+                                .dataFetcher(
+                                        "documentRemoveChild",
+                                        fetch(e -> api().childBucket(
+                                                        enterprise(e), id(e, "parentId"), id(e, "childId"), true)
+                                                .replaceWith(true)))
+                                .dataFetcher(
+                                        "documentAttachBucket",
+                                        fetch(e -> api().attachBucket(
+                                                        enterprise(e), id(e, "arrangementId"), id(e, "bucketId"), false)
+                                                .replaceWith(true)))
+                                .dataFetcher(
+                                        "documentDetachBucket",
+                                        fetch(e -> api().attachBucket(
+                                                        enterprise(e), id(e, "arrangementId"), id(e, "bucketId"), true)
+                                                .replaceWith(true))));
+    }
+
+    private static String enterprise(DataFetchingEnvironment e) {
+        return e.getArgument("enterprise");
+    }
+
     private static UUID id(DataFetchingEnvironment e, String name) {
         String value = e.getArgument(name);
         return value == null ? null : UUID.fromString(value);
     }
+
     private static Filter filter(DataFetchingEnvironment e) {
         Map<String, Object> input = e.getArgument("filter");
-        return input == null ? null : new Filter((String) input.get("category"), (String) input.get("label"), (String) input.get("search"));
+        return input == null
+                ? null
+                : new Filter((String) input.get("category"), (String) input.get("label"), (String) input.get("search"));
     }
+
     @SuppressWarnings("unchecked")
     private static Metadata metadata(Map<String, Object> input) {
-        return new Metadata((String) input.get("title"), (List<String>) input.get("categories"), (List<String>) input.get("labels"));
+        return new Metadata((String) input.get("title"), (List<String>) input.get("categories"), (List<String>)
+                input.get("labels"));
     }
+
     @SuppressWarnings("unchecked")
     private static Upload upload(DataFetchingEnvironment e) {
         return uploadInput(e.getArgument("input"));
     }
+
     @SuppressWarnings("unchecked")
     private static Upload uploadInput(Map<String, Object> input) {
         String encoded = (String) input.get("data");
         // Bound allocation before decoding; the service also checks the decoded length.
         if (encoded.length() > 4 * ((DocumentService.MAX_BYTES + 2) / 3))
             throw new BadRequestException("Document payload must be at most 16 MiB");
-        return new Upload((String) input.get("filename"), (String) input.get("contentType"), Base64.getDecoder().decode(encoded),
+        return new Upload(
+                (String) input.get("filename"),
+                (String) input.get("contentType"),
+                Base64.getDecoder().decode(encoded),
                 metadata((Map<String, Object>) input.get("metadata")));
     }
+
     @SuppressWarnings("unchecked")
     private static Revise revise(DataFetchingEnvironment e) {
         Map<String, Object> input = e.getArgument("input");
-        return new Revise(UUID.fromString((String) input.get("expectedVersionId")), uploadInput((Map<String, Object>) input.get("upload")));
+        return new Revise(UUID.fromString((String) input.get("expectedVersionId")), uploadInput((Map<String, Object>)
+                input.get("upload")));
     }
 
     private static <T> DataFetcher<Object> fetch(Function<DataFetchingEnvironment, Uni<T>> operation) {
@@ -183,8 +311,12 @@ public final class DocumentGraphQLSchemaProvider implements IGraphQLSchemaProvid
                     properties.getProperties().put("HttpServerResponse", context.response());
                 }
                 // Subscription captures the host identity before the API opens its stateless transaction.
-                return operation.apply(e).subscribeAsCompletionStage().handle((result, failure) -> failure == null
-                        ? DataFetcherResult.<T>newResult().data(result).build() : error(e, failure));
+                return operation
+                        .apply(e)
+                        .subscribeAsCompletionStage()
+                        .handle((result, failure) -> failure == null
+                                ? DataFetcherResult.<T>newResult().data(result).build()
+                                : error(e, failure));
             } catch (Exception failure) {
                 return error(e, failure);
             } finally {
@@ -192,20 +324,33 @@ public final class DocumentGraphQLSchemaProvider implements IGraphQLSchemaProvid
             }
         };
     }
+
     private static DataFetcherResult<Object> error(DataFetchingEnvironment e, Throwable failure) {
         while (failure instanceof CompletionException && failure.getCause() != null) failure = failure.getCause();
         String code, message;
-        if (failure instanceof SecurityException) { code = "FORBIDDEN"; message = "Document access denied"; }
-        else if (failure instanceof ClientErrorException client && client.getResponse().getStatus() == 409) {
-            code = "CONFLICT"; message = "Document version changed; reload the current document";
-        }
-        else if (failure instanceof NotFoundException) { code = "NOT_FOUND"; message = "Document target unavailable"; }
-        else if (failure instanceof IllegalArgumentException || failure instanceof BadRequestException) {
-            code = "BAD_USER_INPUT"; message = "Invalid document input";
+        if (failure instanceof SecurityException) {
+            code = "FORBIDDEN";
+            message = "Document access denied";
+        } else if (failure instanceof ClientErrorException client
+                && client.getResponse().getStatus() == 409) {
+            code = "CONFLICT";
+            message = "Document version changed; reload the current document";
+        } else if (failure instanceof NotFoundException) {
+            code = "NOT_FOUND";
+            message = "Document target unavailable";
+        } else if (failure instanceof IllegalArgumentException || failure instanceof BadRequestException) {
+            code = "BAD_USER_INPUT";
+            message = "Invalid document input";
         } else {
             LOG.log(Level.SEVERE, "Document GraphQL operation failed", failure);
-            code = "INTERNAL_SERVER_ERROR"; message = "Document operation failed";
+            code = "INTERNAL_SERVER_ERROR";
+            message = "Document operation failed";
         }
-        return DataFetcherResult.newResult().error(GraphqlErrorBuilder.newError(e).message(message).extensions(Map.of("code", code)).build()).build();
+        return DataFetcherResult.newResult()
+                .error(GraphqlErrorBuilder.newError(e)
+                        .message(message)
+                        .extensions(Map.of("code", code))
+                        .build())
+                .build();
     }
 }
