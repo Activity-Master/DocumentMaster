@@ -1,0 +1,81 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.documents.DocumentService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "flags"
+        },
+        {
+          "name": "security"
+        },
+        {
+          "name": "resources"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.documents.DocumentInstall",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.documents.DocumentPluginInstall",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.documents.DocumentSystem",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.documents.DocumentVersionInstall",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.documents.DocumentApi",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.guicedee.activitymaster.documents.DocumentIdentityProvider",
+            "com.guicedee.activitymaster.documents.IDocumentService"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.documents.graphql.DocumentGraphQLSchemaProvider",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    }
+  ]
+}
